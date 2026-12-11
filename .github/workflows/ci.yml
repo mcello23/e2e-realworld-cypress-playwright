@@ -1,0 +1,87 @@
+name: CI & Live Quality Reports
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Typecheck, Cypress 16, e2e-mutants & Playwright 1.66
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Ensure Cypress binary and Playwright Chromium are installed
+        run: |
+          npx cypress install
+          npx playwright install --with-deps chromium
+          google-chrome --version
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Verify cypress tap CLI surface
+        run: npm run tap:verify
+
+      - name: Run Cypress 16 suite (Chrome + cypress-neo-reporter)
+        run: npm run test:cypress
+
+      - name: Run e2e-mutants mutation gate
+        run: npm run test:mutations
+
+      - name: Run Playwright 1.66 suite (Chromium + axe-core WCAG 2.2 AA)
+        run: npm run test:playwright
+
+      - name: Build unified GitHub Pages quality portal
+        run: npm run build:pages
+
+      - name: Upload raw CI reports artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-reports
+          path: reports/
+          retention-days: 14
+
+      - name: Configure GitHub Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy-pages:
+    name: Deploy Live Reports to GitHub Pages
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

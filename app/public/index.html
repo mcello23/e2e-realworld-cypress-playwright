@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RealWorld Banking</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-sso-url="__SSO_URL__">
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+  <div id="app"></div>
+
+  <dialog id="create-bank-dialog" aria-labelledby="create-bank-heading">
+    <h1 id="create-bank-heading">Create Bank Account</h1>
+    <p class="dialog-subtitle">Link a checking or savings account to fund peer-to-peer transfers.</p>
+    <div id="bank-form-alert" role="alert" class="alert" hidden></div>
+    <form id="create-bank-form" method="post" novalidate>
+      <div class="field">
+        <label for="bank-name">Bank Name <span aria-hidden="true">*</span></label>
+        <input id="bank-name" name="bankName" type="text" required minlength="5" autofocus aria-describedby="bank-name-error">
+        <span id="bank-name-error" class="field-error" role="alert"></span>
+      </div>
+      <div class="field">
+        <label for="routing-number">Routing Number <span aria-hidden="true">*</span></label>
+        <input id="routing-number" name="routingNumber" type="text" inputmode="numeric" required pattern="\d{9}" aria-describedby="routing-number-error">
+        <span id="routing-number-error" class="field-error" role="alert"></span>
+      </div>
+      <div class="field">
+        <label for="account-number">Account Number <span aria-hidden="true">*</span></label>
+        <input id="account-number" name="accountNumber" type="text" inputmode="numeric" required pattern="\d{9,12}" aria-describedby="account-number-error">
+        <span id="account-number-error" class="field-error" role="alert"></span>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="cancel-bank-dialog" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Bank Account</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/client.js"></script>
+</body>
+</html>

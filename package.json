@@ -1,0 +1,37 @@
+{
+  "name": "e2e-realworld-cypress-playwright",
+  "version": "1.0.0",
+  "description": "Full-stack Real World Banking E2E reference showcase comparing Cypress 16.5 (native getByRole, cy.press, cy.origin, cypress tap, cypress-neo-reporter, e2e-mutants) and Playwright 1.66 (Test Agents, ARIA snapshots, clock, axe-core, multi-origin).",
+  "private": true,
+  "license": "MIT",
+  "author": "Marcelo Costa <https://github.com/mcello23>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mcello23/e2e-realworld-cypress-playwright.git"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev:app": "node app/server.mjs",
+    "dev:sso": "node app/sso-server.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:cypress": "node scripts/with-servers.mjs -- cypress run --browser chrome",
+    "test:cypress:open": "node scripts/with-servers.mjs -- cypress open --e2e --browser chrome",
+    "test:playwright": "node scripts/with-servers.mjs -- playwright test",
+    "test:mutations": "node scripts/with-servers.mjs -- e2e-mutants run --spec cypress/e2e/06-mutation-verified-ledger.cy.ts --browser chrome --budget 6 --seed 1 --baselines 2 --min-score 0.5 --out reports/e2e-mutants",
+    "tap:demo": "node scripts/cypress-tap-demo.mjs",
+    "tap:verify": "node scripts/cypress-tap-demo.mjs --verify",
+    "build:pages": "node scripts/build-pages-site.mjs",
+    "test:all": "npm run typecheck && npm run test:cypress && npm run test:playwright && npm run test:mutations"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "cypress": "^16.5.1",
+    "cypress-neo-reporter": "^2.1.1",
+    "e2e-mutants": "^0.1.0",
+    "typescript": "^7.0.2"
+  }
+}
